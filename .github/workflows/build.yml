@@ -33,15 +33,18 @@ jobs:
             "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"
           fi
 
-      - name: Extract project
-        run: unzip -o KinoHub-source.zip -d source
-
       - name: Build APK
-        working-directory: source/KinoHub
-        run: gradle assembleDebug --no-daemon --parallel --build-cache
+        run: |
+          if [ -f "settings.gradle.kts" ]; then
+            gradle assembleDebug --no-daemon --parallel --build-cache
+          elif [ -f "KinoHub/settings.gradle.kts" ]; then
+            cd KinoHub && gradle assembleDebug --no-daemon --parallel --build-cache
+          else
+            echo "settings.gradle.kts не найден!" && ls -la && exit 1
+          fi
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: KinoHub-APK
-          path: source/KinoHub/app/build/outputs/apk/debug/*.apk
+          path: "**/app/build/outputs/apk/debug/*.apk"
